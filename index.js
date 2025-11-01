@@ -1,10 +1,12 @@
 const express = require('express');
 const bodyParser = require('body-parser');
 const randomBytes = require('crypto').randomBytes;
+const cors = require('cors');
 
 const app = express();
 const port = 4001;
 app.use(bodyParser.json());
+app.use(cors());
 
 const commentsByPostId = {};
 
