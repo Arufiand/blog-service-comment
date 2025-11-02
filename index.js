@@ -2,6 +2,7 @@ const express = require('express');
 const bodyParser = require('body-parser');
 const randomBytes = require('crypto').randomBytes;
 const cors = require('cors');
+const axios = require('axios');
 
 const app = express();
 const port = 4001;
@@ -13,7 +14,7 @@ const commentsByPostId = {};
 app.get('/posts/:id/comments', (req, res) => {
     res.send(commentsByPostId[req.params.id] || []);
 });
-app.post('/posts/:id/comments', (req, res) => {
+app.post('/posts/:id/comments', async (req, res) => {
     const commentId = randomBytes(4).toString('hex');
     const { content } = req.body;
     const postId = req.params.id;
@@ -21,6 +22,15 @@ app.post('/posts/:id/comments', (req, res) => {
     const comments = commentsByPostId[postId] || [];
     comments.push({ id: commentId, content });
     commentsByPostId[postId] = comments;
+
+    void await axios.post('http://localhost:4005/events', {
+        type: 'CommentCreated',
+        data: {
+            id: commentId,
+            content,
+            postId
+        }
+    });
 
     res.status(201).send(comments);
 });
